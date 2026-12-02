@@ -1,16 +1,23 @@
-# React + Vite
+# Chiqui Jugos
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Sitio de catálogo y pedidos para Chiqui Jugos, creado con React y Vite. El panel privado permite administrar nombres, categorías, descripciones, precios, fotos y visibilidad de productos.
 
-Currently, two official plugins are available:
+## Primer inicio
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev
+```
 
-## React Compiler
+Abre `/admin` para acceder al panel. Para que el catálogo se guarde y se actualice en la web pública, configura Supabase siguiendo [`SUPABASE_SETUP.md`](./SUPABASE_SETUP.md). Sin esa conexión, el sitio conserva los productos de demostración y el panel muestra las instrucciones de configuración.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Comandos
 
-## Expanding the Oxlint configuration
+- `npm run dev`: iniciar el servidor local.
+- `npm test`: ejecutar las pruebas.
+- `npm run lint`: revisar el código.
+- `npm run build`: compilar para producción.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Seguridad del panel
+
+El panel usa Supabase Auth. Las políticas RLS limitan los cambios a usuarios incluidos en `public.admin_users`; la clave `service_role` nunca debe ir en el navegador. El SQL de tablas, permisos e imágenes está en `supabase/schema.sql` y los productos de ejemplo en `supabase/seed.sql`.

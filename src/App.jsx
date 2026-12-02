@@ -1,37 +1,35 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { CATEGORIES, DEFAULT_PRODUCTS } from './catalog.js'
+import { loadProducts } from './supabase.js'
 import './App.css'
 
 // Número de WhatsApp del restaurante.
 // Reemplaza este valor por el número real, con código de país.
 const WHATSAPP = '573023410218'
 
-const productos = [
-  { id: 1, nombre: 'Jugo natural', categoria: 'Jugos y bebidas', descripcion: 'Descripción del jugo aquí.', precio: null, imagen: 'Agregar imagen del jugo' },
-  { id: 2, nombre: 'Limonada', categoria: 'Jugos y bebidas', descripcion: 'Descripción de la bebida aquí.', precio: null, imagen: 'Agregar imagen de limonada' },
-  { id: 3, nombre: 'Desayuno especial', categoria: 'Desayunos', descripcion: 'Descripción del desayuno aquí.', precio: null, imagen: 'Agregar imagen del desayuno' },
-  { id: 4, nombre: 'Desayuno tradicional', categoria: 'Desayunos', descripcion: 'Descripción del plato aquí.', precio: null, imagen: 'Agregar imagen del plato' },
-  { id: 5, nombre: 'Almuerzo del día', categoria: 'Almuerzos', descripcion: 'Descripción del almuerzo aquí.', precio: null, imagen: 'Agregar imagen del almuerzo' },
-  { id: 6, nombre: 'Plato especial', categoria: 'Almuerzos', descripcion: 'Descripción del plato aquí.', precio: null, imagen: 'Agregar imagen del plato' },
-  { id: 7, nombre: 'Parrillada', categoria: 'Asados', descripcion: 'Descripción del asado aquí.', precio: null, imagen: 'Agregar imagen del asado' },
-  { id: 8, nombre: 'Carne a la parrilla', categoria: 'Asados', descripcion: 'Descripción del producto aquí.', precio: null, imagen: 'Agregar imagen de la carne' },
-  { id: 9, nombre: 'Hamburguesa', categoria: 'Comidas rápidas', descripcion: 'Descripción de la hamburguesa aquí.', precio: null, imagen: 'Agregar imagen de hamburguesa' },
-  { id: 10, nombre: 'Salchipapa', categoria: 'Comidas rápidas', descripcion: 'Descripción de la salchipapa aquí.', precio: null, imagen: 'Agregar imagen de salchipapa' },
-  { id: 11, nombre: 'Producto especial', categoria: 'Otros', descripcion: 'Descripción del producto aquí.', precio: null, imagen: 'Agregar imagen del producto' },
-]
-
-const categorias = [
-  'Todos',
-  'Jugos y bebidas',
-  'Desayunos',
-  'Almuerzos',
-  'Asados',
-  'Comidas rápidas',
-  'Otros',
-]
+const categorias = ['Todos', ...CATEGORIES]
 
 function App() {
   const [categoriaActiva, setCategoriaActiva] = useState('Todos')
   const [carrito, setCarrito] = useState([])
+  const [productos, setProductos] = useState(DEFAULT_PRODUCTS)
+  const [errorCatalogo, setErrorCatalogo] = useState('')
+
+  useEffect(() => {
+    let mounted = true
+    loadProducts()
+      .then((catalogo) => {
+        if (mounted) setProductos(catalogo)
+      })
+      .catch(() => {
+        if (mounted) {
+          setProductos([])
+          setErrorCatalogo('No se pudo cargar el menú en este momento.')
+        }
+      })
+    return () => { mounted = false }
+  }, [])
+
 
   const productosFiltrados =
     categoriaActiva === 'Todos'
@@ -198,12 +196,19 @@ function App() {
               ))}
             </div>
 
+            {errorCatalogo && <p className="catalogo-error" role="alert">{errorCatalogo}</p>}
             <div className="productos-grid">
               {productosFiltrados.map((producto) => (
                 <article className="producto-card" key={producto.id}>
                   <div className="producto-imagen">
-                    <span>📷</span>
-                    <p>{producto.imagen}</p>
+                    {producto.imagen ? (
+                      <img src={producto.imagen} alt={producto.nombre} loading="lazy" />
+                    ) : (
+                      <>
+                        <span>📷</span>
+                        <p>Foto próximamente</p>
+                      </>
+                    )}
                   </div>
 
                   <div className="producto-info">
